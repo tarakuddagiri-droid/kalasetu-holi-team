@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KalaSetu — AI Digital Showcase & Revenue Platform for Artisans | Holi Team</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+            serif: ['Playfair Display', 'serif'],
+          },
+          colors: {
+            terracotta: '#C85A32',
+            saffron: '#E09F3E',
+            indigoCraft: '#1E2A4A',
+            cream: '#FAF6F0',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { background-color: #FAF6F0; color: #1E2A4A; }
+    .pulse-ring { animation: pulse-ring 1.5s cubic-bezier(0.215, 0.61, 0.355, 1) infinite; }
+    @keyframes pulse-ring {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(200, 90, 50, 0.7); }
+      70% { transform: scale(1); box-shadow: 0 0 0 14px rgba(200, 90, 50, 0); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(200, 90, 50, 0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Navbar -->
+  <header class="sticky top-0 z-40 bg-indigoCraft text-white shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('marketplace')">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-terracotta to-saffron flex items-center justify-center font-serif font-bold text-xl shadow">
+          K
+        </div>
+        <div>
+          <h1 class="font-serif text-xl font-bold tracking-wide leading-none">KalaSetu</h1>
+          <p class="text-[11px] text-amber-200 tracking-wider uppercase">Voice-First Artisan Showcase • PS-2</p>
+        </div>
+      </div>
+
+      <nav class="flex items-center bg-white/10 p-1 rounded-xl">
+        <button id="tab-marketplace" onclick="switchTab('marketplace')"
+          class="px-4 py-2 rounded-lg text-sm font-semibold transition bg-terracotta text-white shadow">
+          🛍️ Buyer Marketplace
+        </button>
+        <button id="tab-studio" onclick="switchTab('studio')"
+          class="px-4 py-2 rounded-lg text-sm font-semibold transition text-gray-200 hover:text-white">
+          🎙️ Artisan Studio (AI)
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-indigoCraft text-white px-5 py-3 rounded-xl shadow-2xl border-l-4 border-saffron text-sm font-medium"></div>
+
+  <!-- ==================== VIEW 1: BUYER MARKETPLACE ==================== -->
+  <main id="view-marketplace" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-8">
+    <!-- Hero -->
+    <section class="rounded-3xl bg-gradient-to-r from-indigoCraft via-[#263864] to-terracotta text-white p-6 sm:p-10 mb-8 shadow-xl relative overflow-hidden">
+      <div class="max-w-2xl relative z-10">
+        <span class="inline-block px-3 py-1 rounded-full bg-white/15 text-amber-200 text-xs font-semibold mb-3">
+          ✨ 0% Commission to Artisans • 100% Direct UPI Payout
+        </span>
+        <h2 class="font-serif text-3xl sm:text-4xl font-bold mb-3 leading-tight">
+          Discover Authentic Indian Craftsmanship & The Stories Behind Every Piece
+        </h2>
+        <p class="text-gray-200 text-sm sm:text-base mb-6">
+          Every listing is created directly by traditional artisans using regional voice-to-AI technology. Scan the Authenticity QR on any piece to meet the maker.
+        </p>
+        <div class="flex flex-wrap gap-3">
+          <button onclick="switchTab('studio')" class="bg-saffron hover:bg-amber-500 text-indigoCraft font-bold px-5 py-2.5 rounded-xl text-sm transition shadow">
+            🎙️ Try Artisan Voice-to-Listing
+          </button>
+          <a href="#catalog" class="bg-white/15 hover:bg-white/25 text-white font-semibold px-5 py-2.5 rounded-xl text-sm transition">
+            Explore Crafts ↓
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Search & Filters -->
+    <section id="catalog" class="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 mb-6">
+      <div class="relative flex-1 max-w-md">
+        <input id="searchInput" type="text" oninput="renderMarketplace()" placeholder="Search Etikoppaka, silk, pottery, artisan..."
+          class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-amber-200 bg-white focus:outline-none focus:ring-2 focus:ring-terracotta text-sm" />
+        <span class="absolute left-3.5 top-2.5 text-gray-400">🔍</span>
+      </div>
+      <div class="flex flex-wrap gap-2" id="categoryFilters">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- Product Grid -->
+    <section id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      <!-- Populated by JS -->
+    </section>
+  </main>
+
+  <!-- ==================== VIEW 2: ARTISAN STUDIO (AI) ==================== -->
+  <main id="view-studio" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-8">
+    <!-- KPI Row -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+      <div class="bg-white p-5 rounded-2xl shadow-sm border border-amber-100">
+        <p class="text-xs text-gray-500 uppercase font-semibold">Direct Artisan Revenue</p>
+        <p id="kpi-revenue" class="text-2xl font-bold text-indigoCraft mt-1">₹24,850</p>
+        <p class="text-xs text-emerald-600 font-medium mt-1">100% kept by artisan</p>
+      </div>
+      <div class="bg-white p-5 rounded-2xl shadow-sm border border-amber-100">
+        <p class="text-xs text-gray-500 uppercase font-semibold">Live Craft Listings</p>
+        <p id="kpi-listings" class="text-2xl font-bold text-indigoCraft mt-1">6</p>
+        <p class="text-xs text-amber-600 font-medium mt-1">Active on KalaSetu</p>
+      </div>
+      <div class="bg-white p-5 rounded-2xl shadow-sm border border-amber-100">
+        <p class="text-xs text-gray-500 uppercase font-semibold">Custom / Bulk Requests</p>
+        <p id="kpi-bulk" class="text-2xl font-bold text-indigoCraft mt-1">4</p>
+        <p class="text-xs text-blue-600 font-medium mt-1">Weddings & Corporate</p>
+      </div>
+      <div class="bg-white p-5 rounded-2xl shadow-sm border border-amber-100">
+        <p class="text-xs text-gray-500 uppercase font-semibold">Platform Commission</p>
+        <p class="text-2xl font-bold text-emerald-600 mt-1">0%</p>
+        <p class="text-xs text-gray-500 mt-1">Zero middlemen</p>
+      </div>
+    </section>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+      <!-- Left: Voice & Photo Input -->
+      <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-md border border-amber-100">
+        <h2 class="font-serif text-2xl font-bold text-indigoCraft mb-1">🎙️ Voice-to-Listing Studio</h2>
+        <p class="text-sm text-gray-500 mb-6">Upload a photo and speak in your local language. AI creates your store page & marketing poster.</p>
+
+        <!-- Step 1: Photo -->
+        <div class="mb-5">
+          <label class="block text-sm font-bold text-indigoCraft mb-2">1. Upload Craft Photo (or pick a quick demo)</label>
+          <div class="flex flex-wrap gap-2 mb-3">
+            <button type="button" onclick="selectPreset('etikoppaka')" class="text-xs px-3 py-1.5 rounded-lg bg-amber-50 border border-amber-200 hover:bg-amber-100 font-medium">🎨 Etikoppaka Toy</button>
+            <button type="button" onclick="selectPreset('saree')" class="text-xs px-3 py-1.5 rounded-lg bg-amber-50 border border-amber-200 hover:bg-amber-100 font-medium">🧵 Uppada Silk Saree</button>
+            <button type="button" onclick="selectPreset('pottery')" class="text-xs px-3 py-1.5 rounded-lg bg-amber-50 border border-amber-200 hover:bg-amber-100 font-medium">🏺 Terracotta Vase</button>
+          </div>
+          <div class="flex items-center gap-4">
+            <img id="studioPreviewImg" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' fill='%23F3E8D8'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' font-size='32'%3E📷%3C/text%3E%3C/svg%3E"
+              class="w-20 h-20 rounded-xl object-cover border border-amber-200 bg-amber-50" alt="Preview" />
+            <input type="file" id="photoUpload" accept="image/*" onchange="handlePhotoUpload(event)"
+              class="text-xs text-gray-600 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigoCraft file:text-white hover:file:bg-terracotta cursor-pointer" />
+          </div>
+        </div>
+
+        <!-- Step 2: Artisan Details -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
+          <div>
+            <label class="block text-xs font-bold text-gray-600 mb-1">Artisan Name</label>
+            <input id="artisanNameInput" type="text" value="Lakshmi Narayana" class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm focus:ring-2 focus:ring-terracotta outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-600 mb-1">Village / Craft Cluster</label>
+            <input id="artisanRegionInput" type="text" value="Etikoppaka, Andhra Pradesh" class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm focus:ring-2 focus:ring-terracotta outline-none" />
+          </div>
+        </div>
+
+        <!-- Step 3: Multilingual Voice Input -->
+        <div class="mb-5">
+          <div class="flex items-center justify-between mb-2">
+            <label class="text-sm font-bold text-indigoCraft">2. Speak About Your Craft</label>
+            <select id="voiceLang" class="text-xs border border-gray-200 rounded-lg px-2.5 py-1 bg-white font-medium">
+              <option value="te-IN">తెలుగు (Telugu)</option>
+              <option value="en-IN" selected>English (India)</option>
+              <option value="hi-IN">हिन्दी (Hindi)</option>
+              <option value="ta-IN">தமிழ் (Tamil)</option>
+            </select>
+          </div>
+
+          <div class="flex items-center gap-3 mb-3">
+            <button id="micBtn" type="button" onclick="toggleVoiceInput()"
+              class="flex items-center gap-2 bg-terracotta hover:bg-red-700 text-white font-bold px-5 py-2.5 rounded-xl text-sm transition shadow">
+              <span id="micIcon">🎙️</span> <span id="micLabel">Tap to Speak</span>
+            </button>
+            <button type="button" onclick="fillSampleVoice()" class="text-xs text-indigoCraft underline font-semibold hover:text-terracotta">
+              Use Sample Voice Note
+            </button>
+          </div>
+
+          <textarea id="voiceTranscript" rows="3" placeholder="Speak or type e.g., 'Handmade Etikoppaka wooden lacquer toy set, takes 3 days with natural vegetable dyes, price 850 rupees'"
+            class="w-full p-3 rounded-xl border border-gray-200 text-sm focus:ring-2 focus:ring-terracotta outline-none"></textarea>
+        </div>
+
+        <button type="button" onclick="generateAIListing()"
+          class="w-full bg-indigoCraft hover:bg-[#151e36] text-white font-bold py-3.5 rounded-xl text-sm transition shadow-lg">
+          ✨ Generate Listing, Craft Story & Marketing Kit
+        </button>
+      </div>
+
+      <!-- Right: AI Output Preview -->
+      <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-md border border-amber-100 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="font-serif text-2xl font-bold text-indigoCraft">✨ AI-Generated Preview</h2>
+            <span class="text-xs px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 font-bold">Gemini AI Engine</span>
+          </div>
+
+          <div id="aiPlaceholder" class="py-16 text-center text-gray-400 border-2 border-dashed border-amber-200 rounded-2xl">
+            <p class="text-4xl mb-2">🪄</p>
+            <p class="text-sm font-medium">Record or enter a voice note on the left<br/>to generate your product listing & marketing kit.</p>
+          </div>
+
+          <div id="aiResult" class="hidden space-y-4">
+            <div class="p-4 rounded-2xl bg-cream border border-amber-200">
+              <div class="flex justify-between items-start gap-2">
+                <div>
+                  <span id="genCategory" class="text-[11px] uppercase font-bold text-terracotta">Woodcraft</span>
+                  <h3 id="genTitle" class="font-serif text-xl font-bold text-indigoCraft">Handcrafted Etikoppaka Lacquer Toy Set</h3>
+                </div>
+                <span id="genPrice" class="text-xl font-bold text-emerald-700">₹850</span>
+              </div>
+              <p id="genStory" class="text-xs text-gray-700 mt-2 leading-relaxed"></p>
+            </div>
+
+            <!-- Marketing Kit Box -->
+            <div class="p-4 rounded-2xl bg-gradient-to-br from-indigoCraft to-[#2a3f72] text-white">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold text-amber-300 uppercase">📱 One-Click WhatsApp / Instagram Kit</span>
+                <button onclick="copyMarketingKit()" class="text-xs bg-white/15 hover:bg-white/25 px-2.5 py-1 rounded-lg font-semibold">📋 Copy</button>
+              </div>
+              <p id="genMarketing" class="text-xs text-gray-100 whitespace-pre-line leading-relaxed"></p>
+            </div>
+          </div>
+        </div>
+
+        <button id="publishBtn" type="button" onclick="publishToMarketplace()" disabled
+          class="mt-6 w-full bg-emerald-600 disabled:bg-gray-300 disabled:cursor-not-allowed hover:bg-emerald-700 text-white font-bold py-3.5 rounded-xl text-sm transition shadow">
+          🚀 Publish Live to Buyer Marketplace
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== MODAL: PRODUCT STORY & QR ==================== -->
+  <div id="productModal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-3xl w-full overflow-hidden shadow-2xl my-8">
+      <div class="grid grid-cols-1 md:grid-cols-2">
+        <div class="relative bg-amber-50 min-h-[260px]">
+          <img id="modalImg" src="" alt="Craft" class="w-full h-full object-cover" />
+          <span id="modalCategory" class="absolute top-4 left-4 bg-indigoCraft/90 text-white text-xs font-bold px-3 py-1 rounded-full"></span>
+        </div>
+        <div class="p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex justify-between items-start">
+              <h3 id="modalTitle" class="font-serif text-2xl font-bold text-indigoCraft leading-snug"></h3>
+              <button onclick="closeModal('productModal')" class="text-gray-400 hover:text-gray-700 text-xl font-bold ml-2">✕</button>
+            </div>
+            <p id="modalArtisan" class="text-xs text-terracotta font-semibold mt-1"></p>
+            <p id="modalPrice" class="text-2xl font-bold text-emerald-700 mt-3"></p>
+
+            <div class="mt-4 p-3.5 rounded-xl bg-cream border border-amber-200">
+              <p class="text-xs font-bold text-indigoCraft uppercase mb-1">📖 Story Behind the Craft</p>
+              <p id="modalStory" class="text-xs text-gray-700 leading-relaxed"></p>
+            </div>
+
+            <!-- Authenticity QR -->
+            <div class="mt-4 flex items-center gap-4 p-3 rounded-xl border border-gray-200 bg-gray-50">
+              <div id="modalQR" class="bg-white p-1.5 rounded-lg border border-gray-200"></div>
+              <div>
+                <p class="text-xs font-bold text-indigoCraft">✅ Verified Authenticity QR</p>
+                <p class="text-[11px] text-gray-500 mt-0.5">Printed on artisan packaging so buyers can verify craft origin & maker bio.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-5 grid grid-cols-2 gap-2.5">
+            <button onclick="openUPICheckout()" class="bg-terracotta hover:bg-red-700 text-white font-bold py-2.5 rounded-xl text-xs transition shadow">
+              💳 Buy Direct (UPI)
+            </button>
+            <button onclick="openBulkModal()" class="bg-indigoCraft hover:bg-[#151e36] text-white font-bold py-2.5 rounded-xl text-xs transition">
+              📦 Custom / Bulk Order
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: DIRECT UPI CHECKOUT ==================== -->
+  <div id="upiModal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 text-center shadow-2xl">
+      <div class="flex justify-between items-center mb-3">
+        <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full">0% Commission • Direct to Artisan</span>
+        <button onclick="closeModal('upiModal')" class="text-gray-400 hover:text-gray-700 font-bold">✕</button>
+      </div>
+      <h3 class="font-serif text-xl font-bold text-indigoCraft">Direct UPI Payment</h3>
+      <p id="upiSummary" class="text-xs text-gray-500 mt-1 mb-4"></p>
+      <div id="upiQRContainer" class="inline-block p-3 bg-white border-2 border-indigoCraft rounded-2xl mb-4"></div>
+      <p class="text-xs text-gray-600 mb-4">Scan with PhonePe, GPay, or Paytm (Demo Mode)</p>
+      <button onclick="confirmUPIPayment()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl text-sm transition">
+        ✅ Simulate Payment Success
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CUSTOM / BULK ORDER ==================== -->
+  <div id="bulkModal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="font-serif text-xl font-bold text-indigoCraft">📦 Custom / Bulk Order Request</h3>
+        <button onclick="closeModal('bulkModal')" class="text-gray-400 hover:text-gray-700 font-bold">✕</button>
+      </div>
+      <form onsubmit="submitBulkOrder(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-gray-600 mb-1">Your Name / Organization</label>
+          <input required type="text" placeholder="e.g., Sunrise Corporate Events" class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-gray-600 mb-1">Quantity</label>
+            <input required type="number" min="5" value="25" class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-600 mb-1">Occasion</label>
+            <select class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm bg-white">
+              <option>Corporate Gifting</option>
+              <option>Wedding Return Gifts</option>
+              <option>Custom Home Decor</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-gray-600 mb-1">Customization Notes</label>
+          <textarea rows="2" placeholder="Preferred colors, engraving, delivery date..." class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm"></textarea>
+        </div>
+        <button type="submit" class="w-full bg-indigoCraft hover:bg-terracotta text-white font-bold py-3 rounded-xl text-sm transition">
+          Send Request Directly to Artisan
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="bg-indigoCraft text-gray-300 py-6 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+      <p><strong class="text-white">KalaSetu</strong> — Built by <strong class="text-amber-300">Holi Team</strong> (U. Vara Prasad, R. Nikhli Sai, G. Jwashant) for AVISHKAAR Season 4 (PS-2)</p>
+      <p>Contact: tarakuddagiri@gmail.com | +91 7981499812</p>
+    </div>
+  </footer>
+
+  <script>
+    // SVG fallback generator so images NEVER look broken in demos
+    function makeCraftSVG(emoji, bg1, bg2, label) {
+      const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='600' height='420' viewBox='0 0 600 420'>
+        <defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='${bg1}'/><stop offset='100%' stop-color='${bg2}'/></linearGradient></defs>
+        <rect width='600' height='420' fill='url(%23g)'/>
+        <text x='50%' y='45%' dominant-baseline='middle' text-anchor='middle' font-size='96'>${emoji}</text>
+        <text x='50%' y='75%' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-weight='bold' font-size='22' fill='white'>${label}</text>
+      </svg>`;
+      return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+    }
+
+    const defaultProducts = [
+      {
+        id: 'KS-101',
+        title: 'Etikoppaka Lacquer Wooden Toy Set',
+        category: 'Woodcraft',
+        price: 850,
+        artisan: 'Lakshmi Narayana',
+        region: 'Etikoppaka, Andhra Pradesh',
+        hours: '14 hours',
+        img: makeCraftSVG('🎨', '#C85A32', '#E09F3E', 'Etikoppaka Lacquer Craft'),
+        story: 'Hand-turned from soft Ankudu wood and colored with 100% natural vegetable dyes (turmeric, indigo, and lac). Crafted over 2 days using a 400-year-old Andhra Pradesh GI-tagged technique.'
+      },
+      {
+        id: 'KS-102',
+        title: 'Uppada Jamdani Handloom Silk Saree',
+        category: 'Handloom',
+        price: 6400,
+        artisan: 'Smt. Padmavathi Devi',
+        region: 'Uppada, Andhra Pradesh',
+        hours: '65 hours',
+        img: makeCraftSVG('🧵', '#1E2A4A', '#9E2A2B', 'Uppada Jamdani Handloom'),
+        story: 'Woven on a traditional pit loom using pure mulberry silk and intricate zari motifs. Two master weavers worked for 12 days to complete the feather-light Jamdani border.'
+      },
+      {
+        id: 'KS-103',
+        title: 'Hand-Thrown Terracotta Water Jug & Cups',
+        category: 'Pottery',
+        price: 690,
+        artisan: 'Ramesh Kumhar',
+        region: 'Pochampally, Telangana',
+        hours: '8 hours',
+        img: makeCraftSVG('🏺', '#9C4221', '#D97706', 'Natural Terracotta Pottery'),
+        story: 'Shaped on a wooden wheel using riverbed clay and kiln-fired naturally without chemical glazes. Keeps drinking water naturally cool while supporting a 3rd-generation potter family.'
+      },
+      {
+        id: 'KS-104',
+        title: 'Kondapalli Hand-Painted Dashavataram Set',
+        category: 'Woodcraft',
+        price: 1450,
+        artisan: 'Venkata Rao',
+        region: 'Kondapalli, Andhra Pradesh',
+        hours: '22 hours',
+        img: makeCraftSVG('🪵', '#B45309', '#7C2D12', 'Kondapalli Tella Poniki Art'),
+        story: 'Carved from lightweight Tella Poniki wood and joined with tamarind seed paste (Makku). Hand-painted with rich mineral pigments depicting traditional South Indian folklore.'
+      },
+      {
+        id: 'KS-105',
+        title: 'Kalamkari Natural Dye Wall Tapestry',
+        category: 'Paintings',
+        price: 1850,
+        artisan: 'Anitha Reddy',
+        region: 'Srikalahasti, Andhra Pradesh',
+        hours: '30 hours',
+        img: makeCraftSVG('🖌️', '#1E3A5F', '#C85A32', 'Srikalahasti Kalamkari'),
+        story: 'Freehand drawn with a bamboo pen (kalam) using fermented jaggery, iron, and pomegranate rind dyes on unbleached cotton cloth—taking 23 traditional steps to complete.'
+      },
+      {
+        id: 'KS-106',
+        title: 'Dhokra Brass Tribal Bell & Diya',
+        category: 'Metalcraft',
+        price: 1200,
+        artisan: 'Mangu Ram',
+        region: 'Bastar, Chhattisgarh',
+        hours: '16 hours',
+        img: makeCraftSVG('🔔', '#78350F', '#D97706', 'Ancient Dhokra Lost-Wax Brass'),
+        story: 'Cast using the 4,000-year-old lost-wax (cire perdue) metal casting technique. Every clay mold is broken after casting, making each Dhokra sculpture completely one of a kind.'
+      }
+    ];
+
+    let products = JSON.parse(localStorage.getItem('kalasetu_products_v1')) || defaultProducts;
+    let activeCategory = 'All';
+    let selectedProduct = null;
+    let currentGenerated = null;
+    let currentStudioImg = makeCraftSVG('🎨', '#C85A32', '#E09F3E', 'Etikoppaka Lacquer Craft');
+    let totalRevenue = 24850;
+    let totalBulk = 4;
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 3200);
+    }
+
+    function switchTab(tab) {
+      const isMarket = tab === 'marketplace';
+      document.getElementById('view-marketplace').classList.toggle('hidden', !isMarket);
+      document.getElementById('view-studio').classList.toggle('hidden', isMarket);
+
+      document.getElementById('tab-marketplace').className = isMarket
+        ? 'px-4 py-2 rounded-lg text-sm font-semibold transition bg-terracotta text-white shadow'
+        : 'px-4 py-2 rounded-lg text-sm font-semibold transition text-gray-200 hover:text-white';
+      document.getElementById('tab-studio').className = !isMarket
+        ? 'px-4 py-2 rounded-lg text-sm font-semibold transition bg-terracotta text-white shadow'
+        : 'px-4 py-2 rounded-lg text-sm font-semibold transition text-gray-200 hover:text-white';
+
+      updateKPIs();
+    }
+
+    function updateKPIs() {
+      document.getElementById('kpi-revenue').textContent = '₹' + totalRevenue.toLocaleString('en-IN');
+      document.getElementById('kpi-listings').textContent = products.length;
+      document.getElementById('kpi-bulk').textContent = totalBulk;
+    }
+
+    function renderCategories() {
+      const cats = ['All', 'Woodcraft', 'Handloom', 'Pottery', 'Paintings', 'Metalcraft'];
+      const container = document.getElementById('categoryFilters');
+      container.innerHTML = cats.map(c => `
+        <button onclick="setCategory('${c}')"
+          class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition ${activeCategory === c ? 'bg-indigoCraft text-white shadow' : 'bg-white text-indigoCraft border border-amber-200 hover:bg-amber-50'}">
+          ${c}
+        </button>
+      `).join('');
+    }
+
+    function setCategory(cat) {
+      activeCategory = cat;
+      renderCategories();
+      renderMarketplace();
+    }
+
+    function renderMarketplace() {
+      const q = document.getElementById('searchInput').value.toLowerCase();
+      const filtered = products.filter(p => {
+        const matchCat = activeCategory === 'All' || p.category === activeCategory;
+        const matchQ = p.title.toLowerCase().includes(q) || p.artisan.toLowerCase().includes(q) || p.region.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+
+      const grid = document.getElementById('productGrid');
+      if (!filtered.length) {
+        grid.innerHTML = '<div class="col-span-full text-center py-12 text-gray-400">No crafts found matching your search.</div>';
+        return;
+      }
+
+      grid.innerHTML = filtered.map(p => `
+        <div class="bg-white rounded-3xl overflow-hidden shadow-sm hover:shadow-xl transition border border-amber-100 flex flex-col">
+          <div class="relative h-52 bg-amber-50 overflow-hidden cursor-pointer" onclick="openProductModal('${p.id}')">
+            <img src="${p.img}" alt="${p.title}" class="w-full h-full object-cover hover:scale-105 transition duration-500" />
+            <span class="absolute top-3 left-3 bg-indigoCraft/90 text-white text-[11px] font-bold px-3 py-1 rounded-full">${p.category}</span>
+            <span class="absolute bottom-3 right-3 bg-white/95 text-indigoCraft text-[11px] font-bold px-2.5 py-1 rounded-lg shadow">⏱️ ${p.hours}</span>
+          </div>
+          <div class="p-5 flex-1 flex flex-col justify-between">
+            <div>
+              <p class="text-[11px] font-semibold text-terracotta uppercase tracking-wide">${p.region}</p>
+              <h3 class="font-serif text-lg font-bold text-indigoCraft mt-1 leading-snug">${p.title}</h3>
+              <p class="text-xs text-gray-500 mt-1">By <strong class="text-gray-700">${p.artisan}</strong></p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-amber-100 flex items-center justify-between">
+              <span class="text-xl font-bold text-emerald-700">₹${p.price.toLocaleString('en-IN')}</span>
+              <button onclick="openProductModal('${p.id}')"
+                class="bg-indigoCraft hover:bg-terracotta text-white text-xs font-bold px-4 py-2 rounded-xl transition">
+                View Story & Buy →
+              </button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openProductModal(id) {
+      selectedProduct = products.find(p => p.id === id);
+      if (!selectedProduct) return;
+
+      document.getElementById('modalImg').src = selectedProduct.img;
+      document.getElementById('modalCategory').textContent = selectedProduct.category;
+      document.getElementById('modalTitle').textContent = selectedProduct.title;
+      document.getElementById('modalArtisan').textContent = `Crafted by ${selectedProduct.artisan} • ${selectedProduct.region}`;
+      document.getElementById('modalPrice').textContent = `₹${selectedProduct.price.toLocaleString('en-IN')}`;
+      document.getElementById('modalStory').textContent = selectedProduct.story;
+
+      const qrBox = document.getElementById('modalQR');
+      qrBox.innerHTML = '';
+      new QRCode(qrBox, {
+        text: `KalaSetu Verified | ID: ${selectedProduct.id} | Craft: ${selectedProduct.title} | Artisan: ${selectedProduct.artisan} (${selectedProduct.region})`,
+        width: 72,
+        height: 72
+      });
+
+      document.getElementById('productModal').classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function openUPICheckout() {
+      closeModal('productModal');
+      document.getElementById('upiSummary').textContent = `${selectedProduct.title} — ₹${selectedProduct.price.toLocaleString('en-IN')} directly to ${selectedProduct.artisan}`;
+      const qrBox = document.getElementById('upiQRContainer');
+      qrBox.innerHTML = '';
+      new QRCode(qrBox, {
+        text: `upi://pay?pa=artisan@upi&pn=${encodeURIComponent(selectedProduct.artisan)}&am=${selectedProduct.price}&cu=INR&tn=${encodeURIComponent(selectedProduct.title)}`,
+        width: 150,
+        height: 150
+      });
+      document.getElementById('upiModal').classList.remove('hidden');
+    }
+
+    function confirmUPIPayment() {
+      totalRevenue += selectedProduct.price;
+      updateKPIs();
+      closeModal('upiModal');
+      showToast(`🎉 Paid ₹${selectedProduct.price} directly to ${selectedProduct.artisan}!`);
+    }
+
+    function openBulkModal() {
+      closeModal('productModal');
+      document.getElementById('bulkModal').classList.remove('hidden');
+    }
+
+    function submitBulkOrder(e) {
+      e.preventDefault();
+      totalBulk += 1;
+      updateKPIs();
+      closeModal('bulkModal');
+      showToast(`📦 Custom/Bulk inquiry sent directly to ${selectedProduct.artisan}!`);
+    }
+
+    // ==================== ARTISAN STUDIO FUNCTIONS ====================
+    function selectPreset(type) {
+      if (type === 'etikoppaka') {
+        currentStudioImg = makeCraftSVG('🎨', '#C85A32', '#E09F3E', 'Etikoppaka Wooden Toy');
+        document.getElementById('artisanRegionInput').value = 'Etikoppaka, Andhra Pradesh';
+      } else if (type === 'saree') {
+        currentStudioImg = makeCraftSVG('🧵', '#1E2A4A', '#9E2A2B', 'Uppada Handloom Silk');
+        document.getElementById('artisanRegionInput').value = 'Uppada, Andhra Pradesh';
+      } else {
+        currentStudioImg = makeCraftSVG('🏺', '#9C4221', '#D97706', 'Handmade Terracotta Lamp');
+        document.getElementById('artisanRegionInput').value = 'Visakhapatnam, Andhra Pradesh';
+      }
+      document.getElementById('studioPreviewImg').src = currentStudioImg;
+    }
+
+    function handlePhotoUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        currentStudioImg = ev.target.result;
+        document.getElementById('studioPreviewImg').src = currentStudioImg;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    let recognition = null;
+    let isListening = false;
+
+    function toggleVoiceInput() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        showToast('Browser mic not supported here — filled sample voice note!');
+        fillSampleVoice();
+        return;
+      }
+
+      if (isListening && recognition) {
+        recognition.stop();
+        return;
+      }
+
+      recognition = new SpeechRec();
+      recognition.lang = document.getElementById('voiceLang').value;
+      recognition.interimResults = false;
+
+      recognition.onstart = () => {
+        isListening = true;
+        document.getElementById('micBtn').classList.add('pulse-ring');
+        document.getElementById('micLabel').textContent = 'Listening... Speak Now';
+      };
+
+      recognition.onresult = (event) => {
+        const text = event.results[0][0].transcript;
+        document.getElementById('voiceTranscript').value = text;
+        showToast('🎙️ Voice captured successfully!');
+      };
+
+      recognition.onerror = () => {
+        showToast('Mic permission blocked — using sample voice input.');
+        fillSampleVoice();
+      };
+
+      recognition.onend = () => {
+        isListening = false;
+        document.getElementById('micBtn').classList.remove('pulse-ring');
+        document.getElementById('micLabel').textContent = 'Tap to Speak';
+      };
+
+      recognition.start();
+    }
+
+    function fillSampleVoice() {
+      const lang = document.getElementById('voiceLang').value;
+      const samples = {
+        'te-IN': 'ఇది చేతితో తయారు చేసిన ఏటికొప్పాక చెక్క బొమ్మల సెట్, సహజ రంగులతో 3 రోజులు పట్టింది, ధర 950 రూపాయలు',
+        'en-IN': 'Handmade Etikoppaka wooden lacquer spice box painted with natural turmeric dyes, took 3 days to craft, price 950 rupees',
+        'hi-IN': 'यह हाथ से बना हुआ लकड़ी का खिलौना सेट है, प्राकृतिक रंगों से 3 दिन में बनाया गया है, कीमत 950 रुपये',
+        'ta-IN': 'இது கையால் செய்யப்பட்ட மர பொம்மை, இயற்கை வண்ணங்களால் 3 நாட்கள் ஆனது, விலை 950 ரூபாய்'
+      };
+      document.getElementById('voiceTranscript').value = samples[lang] || samples['en-IN'];
+    }
+
+    function generateAIListing() {
+      const transcript = document.getElementById('voiceTranscript').value.trim();
+      if (!transcript) {
+        showToast('Please speak or click "Use Sample Voice Note" first!');
+        return;
+      }
+
+      const artisan = document.getElementById('artisanNameInput').value.trim() || 'Master Artisan';
+      const region = document.getElementById('artisanRegionInput').value.trim() || 'Andhra Pradesh';
+
+      // Extract price if mentioned
+      const priceMatch = transcript.match(/\d{3,5}/);
+      const price = priceMatch ? parseInt(priceMatch[0], 10) : 950;
+
+      // Smart category detection
+      let category = 'Woodcraft';
+      let title = 'Handcrafted Artisan Heritage Piece';
+      const lower = transcript.toLowerCase();
+      if (lower.includes('saree') || lower.includes('silk') || lower.includes('handloom')) {
+        category = 'Handloom';
+        title = 'Handwoven Traditional Silk Saree';
+      } else if (lower.includes('pot') || lower.includes('clay') || lower.includes('terracotta') || lower.includes('lamp')) {
+        category = 'Pottery';
+        title = 'Hand-Thrown Natural Terracotta Craft';
+      } else if (lower.includes('etikoppaka') || lower.includes('toy') || lower.includes('wood') || transcript.includes('చెక్క') || transcript.includes('लकड़ी')) {
+        category = 'Woodcraft';
+        title = 'Handcrafted Etikoppaka Lacquer Woodcraft Set';
+      }
+
+      const story = `Carefully handcrafted by ${artisan} in ${region}. Inspired by generations of traditional artistry, this piece uses eco-friendly natural materials and takes dedicated hours of handwork—preserving India's living heritage with every detail.`;
+
+      const marketing = `✨ Authentic Handmade from ${region}! ✨
+Meet ${artisan}'s "${title}" — crafted with love & natural materials.
+💰 Direct Artisan Price: ₹${price} (0% Middlemen!)
+🔗 Shop & scan Authenticity QR on KalaSetu
+#KalaSetu #VocalForLocal #IndianArtisans #HandmadeInIndia #${category}`;
+
+      currentGenerated = {
+        id: 'KS-' + Math.floor(200 + Math.random() * 799),
+        title,
+        category,
+        price,
+        artisan,
+        region,
+        hours: '18 hours',
+        img: currentStudioImg,
+        story,
+        marketing
+      };
+
+      document.getElementById('genCategory').textContent = category;
+      document.getElementById('genTitle').textContent = title;
+      document.getElementById('genPrice').textContent = `₹${price.toLocaleString('en-IN')}`;
+      document.getElementById('genStory').textContent = story;
+      document.getElementById('genMarketing').textContent = marketing;
+
+      document.getElementById('aiPlaceholder').classList.add('hidden');
+      document.getElementById('aiResult').classList.remove('hidden');
+      document.getElementById('publishBtn').disabled = false;
+      showToast('✨ AI Listing & Marketing Kit Ready!');
+    }
+
+    function copyMarketingKit() {
+      if (!currentGenerated) return;
+      navigator.clipboard?.writeText(currentGenerated.marketing);
+      showToast('📋 WhatsApp/Instagram caption copied!');
+    }
+
+    function publishToMarketplace() {
+      if (!currentGenerated) return;
+      products.unshift(currentGenerated);
+      localStorage.setItem('kalasetu_products_v1', JSON.stringify(products));
+      updateKPIs();
+      renderMarketplace();
+      switchTab('marketplace');
+      showToast(`🚀 "${currentGenerated.title}" is now LIVE on KalaSetu!`);
+    }
+
+    // Init
+    selectPreset('etikoppaka');
+    renderCategories();
+    renderMarketplace();
+    updateKPIs();
+  </script>
+</body>
+</html>
